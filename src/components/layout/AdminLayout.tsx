@@ -26,6 +26,7 @@ const navigation: NavigationItem[] = [
   { name: "Sneakers", path: "/sneakers", icon: "steps", permissions: ["view_batches"] },
   { name: "Verification", path: "/verification", icon: "fact_check", permissions: ["verify_pairs"] },
   { name: "Review queue", path: "/review-queue", icon: "rule", permissions: ["verify_pairs"] },
+  { name: "Workshop", path: "/jobs", icon: "local_laundry_service", permissions: ["work_jobs", "view_batches"] },
   { name: "Pipeline monitor", path: "/pipeline-monitor", icon: "monitoring", permissions: ["view_pipeline"] },
 ];
 

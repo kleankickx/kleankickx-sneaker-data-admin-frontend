@@ -18,6 +18,7 @@ export type Permission =
   | "identify_pairs"
   | "verify_pairs"
   | "view_pipeline"
+  | "work_jobs"
   | "run_pipeline"
   | "promote_pipeline_runs"
   | "manage_users"

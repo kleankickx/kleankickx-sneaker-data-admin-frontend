@@ -12,6 +12,7 @@ import BatchDetailsPage from "../pages/BatchDetailsPage";
 import SneakersPage from "../pages/SneakersPage";
 import SneakerDetailsPage from "../pages/SneakerDetailsPage";
 import VerificationPage from "../pages/VerificationPage";
+import JobsPage from "../pages/JobsPage";
 import ReviewQueuePage from "../pages/ReviewQueuePage";
 import PipelineMonitorPage from "../pages/PipelineMonitorPage";
 import PipelineRunPage from "../pages/PipelineRunPage";
@@ -60,6 +61,7 @@ export const router = createBrowserRouter([
       { path: "sneakers", element: gated(["view_batches"], <SneakersPage />) },
       { path: "sneakers/:sneakerId", element: gated(["view_batches"], <SneakerDetailsPage />) },
       { path: "verification", element: gated(["verify_pairs"], <VerificationPage />) },
+      { path: "jobs", element: gated(["work_jobs", "view_batches"], <JobsPage />) },
       { path: "review-queue", element: gated(["verify_pairs"], <ReviewQueuePage />) },
       { path: "pipeline-monitor", element: gated(["view_pipeline"], <PipelineMonitorPage />) },
       { path: "pipeline-monitor/runs/:runId", element: gated(["view_pipeline"], <PipelineRunPage />) },

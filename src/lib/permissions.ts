@@ -11,6 +11,7 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   export_batches: "Export batch data",
   identify_pairs: "Identify pairs",
   verify_pairs: "Verify pairs",
+  work_jobs: "Work jobs in the workshop",
   view_pipeline: "View the pipeline",
   run_pipeline: "Run the pipeline",
   promote_pipeline_runs: "Use a run's result",
