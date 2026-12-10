@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useAuth } from "../lib/auth-context";
-import { apiError, decideDamage, getJob, getJobBoard, moveJob, saveScore, STAGES } from "../lib/jobs";
+import {
+  apiError, confirmMaterial, decideDamage, getJob, getJobBoard, moveJob, openWorkOrder, recordQc, saveScore, STAGES,
+} from "../lib/jobs";
+import { MATERIALS } from "../lib/kicksctrl";
 import type { JobDetail, JobPairRow, Score } from "../lib/jobs";
 
 const PARTS = ["upper", "midsole", "outsole", "structure"] as const;
@@ -277,6 +280,42 @@ function JobPanel({
         </form>
       )}
 
+      {job.material_map && job.material_map.length > 0 && (
+        <div className="rounded-xl border border-gray-200 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-gray-900">Material map</p>
+            {job.work_order && (
+              <button type="button" className="text-xs font-semibold underline" onClick={() => openWorkOrder(job.id).catch((e) => onError(apiError(e, "Couldn't open the work order.")))}>
+                {job.work_order.number} · {job.work_order.done}/{job.work_order.total} steps · print
+              </button>
+            )}
+          </div>
+          <ul className="mt-2 space-y-1 text-sm">
+            {job.material_map.map((m) => (
+              <li key={m.region} className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-gray-900 text-[11px] font-semibold text-white">{m.n}</span>
+                <span>{m.label}: <b>{m.material_label}</b></span>
+                <span className="text-xs text-gray-500">{m.source}{m.confidence != null && m.source === "ai" ? ` ${Math.round(m.confidence * 100)}%` : ""}</span>
+                {m.needs_review && canWork && (
+                  <select aria-label={`Confirm ${m.label} material`} defaultValue="" disabled={busy}
+                    onChange={(e) => e.target.value && run(() => confirmMaterial(job.id, m.region, e.target.value))}
+                    className="rounded-lg border border-red-300 px-1 py-0.5 text-xs text-red-700">
+                    <option value="">Check: confirm…</option>
+                    {MATERIALS.filter((x) => x !== "mixed").map((x) => <option key={x} value={x}>{x}</option>)}
+                  </select>
+                )}
+              </li>
+            ))}
+          </ul>
+          {job.work_order && job.work_order.upsells.length > 0 && (
+            <p className="mt-2 text-xs text-gray-600">Offer: {job.work_order.upsells.map((u) => u.label).join(", ")}</p>
+          )}
+        </div>
+      )}
+
+      {canWork && job.stage === "qc" && <QcForm items={job.work_order?.qc_checklist ?? []} busy={busy}
+        onSubmit={(passed, failed, n) => run(() => recordQc(job.id, passed, failed, n))} />}
+
       {job.damage_flags.length > 0 && (
         <ul className="space-y-2">
           {job.damage_flags.map((d) => (
@@ -335,5 +374,28 @@ function JobPanel({
         </ol>
       </details>
     </section>
+  );
+}
+
+function QcForm({ items, busy, onSubmit }: { items: string[]; busy: boolean; onSubmit: (passed: boolean, failed: string[], note: string) => void }) {
+  const list = items.length ? items : ["Clean all over, no marks left"];
+  const [ok, setOk] = useState<Set<string>>(new Set());
+  const [note, setNote] = useState("");
+  const failed = list.filter((i) => !ok.has(i));
+  return (
+    <form className="space-y-2 rounded-xl bg-gray-50 p-3" onSubmit={(e) => { e.preventDefault(); onSubmit(failed.length === 0, failed, note); }}>
+      <p className="text-sm font-semibold text-gray-900">QC checklist</p>
+      {list.map((i) => (
+        <label key={i} className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={ok.has(i)} onChange={() => setOk((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; })} />
+          {i}
+        </label>
+      ))}
+      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional)" aria-label="QC note"
+        className="w-full rounded-lg border border-gray-300 px-2 py-1 text-sm" />
+      <button type="submit" disabled={busy} className="rounded-xl bg-gray-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50">
+        {failed.length === 0 ? "Pass → photo booth" : `Fail (${failed.length}) → back to Kleaning`}
+      </button>
+    </form>
   );
 }

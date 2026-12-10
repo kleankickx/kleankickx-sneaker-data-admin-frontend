@@ -48,6 +48,9 @@ export interface JobDetail extends JobPairRow {
   after_photos: { id: string; angle: string; url: string | null }[];
   next: { to: string; label: string; blocked_by: string[]; needs_note: boolean }[];
   history: { from_stage: string; to_stage: string; by_name: string; note: string; created_at: string }[];
+  material_map?: { n: number; region: string; label: string; material: string; material_label: string; source: string; confidence: number | null; needs_review: boolean }[];
+  work_order?: { number: string; done: number; total: number; qc_checklist: string[]; upsells: { code: string; label: string; why: string }[] } | null;
+  passport_url?: string;
 }
 
 export async function getJobBoard(search = ""): Promise<{ rows: JobPairRow[]; counts: Record<string, number> }> {
@@ -74,6 +77,23 @@ export async function saveScore(
 
 export async function decideDamage(flagId: string, decision: "approved" | "declined"): Promise<JobDetail> {
   return (await api.post(`/jobs/damage/${flagId}/decision/`, { decision })).data.data;
+}
+
+export async function confirmMaterial(id: string, region: string, material: string): Promise<JobDetail> {
+  return (await api.post(`/jobs/pairs/${id}/materials/`, { region, material })).data.data;
+}
+
+export async function recordQc(id: string, passed: boolean, failed_items: string[], note = ""): Promise<JobDetail> {
+  return (await api.post(`/jobs/pairs/${id}/qc/`, { passed, failed_items, note })).data.data;
+}
+
+/** The printable work order is HTML behind sign-in, so fetch it and open it in a new tab. */
+export async function openWorkOrder(id: string): Promise<void> {
+  const win = window.open("", "_blank");
+  const html = (await api.get(`/jobs/pairs/${id}/work-order/`, { responseType: "text" })).data as string;
+  const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  if (win) win.location.href = url;
+  else window.location.href = url;
 }
 
 export function apiError(err: unknown, fallback: string): string {

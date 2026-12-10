@@ -27,6 +27,8 @@ const navigation: NavigationItem[] = [
   { name: "Verification", path: "/verification", icon: "fact_check", permissions: ["verify_pairs"] },
   { name: "Review queue", path: "/review-queue", icon: "rule", permissions: ["verify_pairs"] },
   { name: "Workshop", path: "/jobs", icon: "local_laundry_service", permissions: ["work_jobs", "view_batches"] },
+  { name: "Kicks CTRL", path: "/kicksctrl", icon: "recycling", permissions: ["view_kicksctrl"] },
+  { name: "Registry", path: "/registry", icon: "verified", permissions: ["view_registry"] },
   { name: "Pipeline monitor", path: "/pipeline-monitor", icon: "monitoring", permissions: ["view_pipeline"] },
 ];
 
